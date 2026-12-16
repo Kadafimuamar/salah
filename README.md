@@ -27,6 +27,8 @@ next: Asr at 15:47 (in 2h 05m)
   Dubai, Kuwait, Qatar, Singapore, Turkey, Tehran — plus per-prayer minute
   offsets.
 - **Asr madhab** (Shafi/Hanafi), 12h or 24h, Hijri date, month calendars.
+- **Watch mode** — `salah --watch` shows a live countdown and pops a desktop
+  notification when a prayer arrives (`--no-notify` to silence it).
 - **Built-in city table** so `salah --city riyadh` just works, and any
   `--lat/--lon` pair works too.
 
@@ -57,6 +59,7 @@ Ad-hoc and scripted use:
 ```console
 salah --lat 21.42 --lon 39.83 --tz Asia/Riyadh   # explicit coordinates
 salah --next --json                              # countdown, machine-readable
+salah --watch                                    # live countdown, notifies at each prayer (Ctrl+C to stop)
 salah --month 2026-03 --city cairo               # full month table
 salah --city london --format 12h                 # 12-hour clock
 salah --city makkah --offset fajr=2              # nudge one prayer by 2 min

@@ -10,18 +10,11 @@ from zoneinfo import ZoneInfo
 
 from . import __version__
 from .cities import CITIES
+from .cli_shared import LABELS, fmt_time
 from .config import Config, load, save
 from .methods import MADHABS, METHODS, get_method
 from .times import compute
-
-LABELS = {
-    "fajr": "Fajr",
-    "sunrise": "Sunrise",
-    "dhuhr": "Dhuhr",
-    "asr": "Asr",
-    "maghrib": "Maghrib",
-    "isha": "Isha",
-}
+from .watch import notify, run_watch, upcoming
 
 
 def _parse_date(value: str) -> date:
@@ -32,10 +25,7 @@ def _parse_date(value: str) -> date:
 
 
 def _fmt(dt: datetime, fmt: str) -> str:
-    if fmt == "12h":
-        s = dt.strftime("%-I:%M %p")
-        return s
-    return dt.strftime("%H:%M")
+    return fmt_time(dt, fmt)
 
 
 def _load_tz(name):
@@ -170,6 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
                "  salah --lat 21.42 --lon 39.83 --method makkah\n"
                "  salah --set --city jeddah --method makkah\n"
                "  salah --next --json\n"
+               "  salah --watch\n"
                "  salah --month 2026-03\n",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -185,6 +176,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="shift one prayer by minutes, e.g. fajr=2 (repeatable)")
     p.add_argument("--json", action="store_true", help="machine-readable output")
     p.add_argument("--next", action="store_true", help="countdown to the next prayer")
+    p.add_argument("--watch", action="store_true",
+                   help="live countdown; announces prayers as they arrive (Ctrl+C to stop)")
+    p.add_argument("--no-notify", action="store_true",
+                   help="with --watch, don't send desktop notifications")
     p.add_argument("--month", metavar="YYYY-MM", help="month calendar")
     p.add_argument("--set", action="store_true", help="save location/settings as defaults")
     p.add_argument("--show-config", action="store_true", help="print stored config")
@@ -255,6 +250,25 @@ def main(argv=None) -> int:
         print(f"{'date':<12}" + "".join(f"{LABELS[k][:4]:>6}" for k in LABELS))
         for row in rows:
             print(f"{row['date']:<12}" + "".join(f"{row[k]:>6}" for k in LABELS))
+        return 0
+
+    if args.watch:
+        def compute_for_day(d):
+            return compute(d, lat, lon, tz, method_obj, madhab, offsets)
+
+        stream = sys.stdout
+        try:
+            run_watch(
+                upcoming(datetime.now(tz), compute_for_day),
+                clock=lambda: datetime.now(tz),
+                sleep=lambda seconds: __import__("time").sleep(seconds),
+                stream=stream,
+                fmt=fmt,
+                notify_fn=None if args.no_notify else notify,
+            )
+        except KeyboardInterrupt:
+            stream.write("\n")
+            stream.flush()
         return 0
 
     pt = compute(day, lat, lon, tz, method_obj, madhab, offsets)
