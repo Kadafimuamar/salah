@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "salah-cli"
+version = "0.1.0"
+description = "Offline prayer times CLI - accurate astronomical calculation, no internet required"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Khalid J Alamoudi" }]
+requires-python = ">=3.9"
+keywords = ["islam", "prayer", "salah", "salat", "namaz", "prayer-times", "hijri", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Religion",
+    "Topic :: Utilities",
+]
+dependencies = ["hijridate>=2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+salah = "salah.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/KhalidJAlamoudi/salah"
+Repository = "https://github.com/KhalidJAlamoudi/salah"
+Issues = "https://github.com/KhalidJAlamoudi/salah/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
